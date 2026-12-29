@@ -2,6 +2,13 @@
 
 **Project 13 | Advanced / Very Difficult (15 Assessments, 1,500 Marks)**
 
+## Live Public URLs
+- **Live Web Application:** https://propertysphere-web-ruby.vercel.app/
+- **Public Search & Geospatial Discovery:** https://propertysphere-web-ruby.vercel.app/search
+- **One-Click Demo Login (All 6 Roles):** https://propertysphere-web-ruby.vercel.app/login
+- **Express REST API:** https://propertysphere-api-coral.vercel.app (`/health`, `/ready`)
+- **FastAPI Analytics & Geospatial Service:** https://propertysphere-analytics.vercel.app (`/health`, `/docs`)
+
 ## Architecture Overview
 - **Frontend (`apps/web`)**: Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, React Hook Form + Zod, Lucide Icons.
 - **Core API (`apps/api`)**: Node.js, Express.js, TypeScript, Zod, JWT + Refresh Token Rotation, RBAC + Resource-Level Auth, Transactional Lease Lifecycle.
