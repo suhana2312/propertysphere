@@ -14,6 +14,9 @@ import { maintenanceRouter } from './routes/v1/maintenance.js';
 import { documentsRouter } from './routes/v1/documents.js';
 import { lifecycleRouter } from './routes/v1/lifecycle.js';
 import { analyticsRouter } from './routes/v1/analytics.js';
+import { unitsRouter } from './routes/v1/units.js';
+import { listingsRouter } from './routes/v1/listings.js';
+import { ledgerExtrasRouter } from './routes/v1/ledgerExtras.js';
 
 export function createApp() {
   const app = express();
@@ -45,6 +48,9 @@ export function createApp() {
   app.use('/api/v1/documents', documentsRouter);
   app.use('/api/v1', lifecycleRouter);
   app.use('/api/v1/analytics', analyticsRouter);
+  app.use('/api/v1/units', unitsRouter);
+  app.use('/api/v1/listings', listingsRouter);
+  app.use('/api/v1', ledgerExtrasRouter);
 
   app.use(errorHandler);
   return app;
