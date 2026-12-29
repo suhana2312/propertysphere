@@ -33,6 +33,18 @@ async def safe_exception_handler(request: Request, exc: Exception):
     )
 
 
+@app.get("/")
+async def root():
+    return {
+        "service": "PropertySphere Analytics & Geospatial Search Service",
+        "version": "1.0.0",
+        "status": "ok",
+        "docs": "/docs",
+        "health": "/health",
+        "ready": "/ready",
+    }
+
+
 @app.get("/health")
 async def health():
     return {"status": "ok", "service": "analytics-search"}

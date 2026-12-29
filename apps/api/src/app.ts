@@ -22,10 +22,22 @@ import { portalReadRouter } from './routes/v1/portalRead.js';
 export function createApp() {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors({ origin: env.frontendUrl, credentials: true }));
   app.use(express.json({ limit: '2mb' }));
   app.use(requestIdMiddleware);
+
+  app.get('/', (_req, res) => {
+    res.json({
+      service: 'PropertySphere Core API',
+      version: '1.0.0',
+      status: 'ok',
+      health: '/health',
+      ready: '/ready',
+      apiBase: '/api/v1',
+    });
+  });
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'propertysphere-api' });
@@ -57,3 +69,5 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+
+export default createApp();

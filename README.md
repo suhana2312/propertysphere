@@ -60,3 +60,6 @@ Password for all demo accounts: `PropertySphere@2026!`
 - Active Tenant: `tenant.kabir@propertysphere.edu`
 - Facility Manager: `facility.suresh@propertysphere.edu`
 - Administrator: `admin.ops@propertysphere.edu`
+
+## Maintainer
+- **Suhana Krishna** ([@suhana2312](https://github.com/suhana2312))

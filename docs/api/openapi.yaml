@@ -3,6 +3,9 @@ info:
   title: PropertySphere REST API
   version: 1.0.0
   description: Core Express REST API for PropertySphere (Listings, Rental Lifecycle, Ledger, Maintenance, Documents).
+  contact:
+    name: Suhana Krishna
+    url: https://github.com/suhana2312
 servers:
   - url: http://localhost:4000/api/v1
     description: Local Development
