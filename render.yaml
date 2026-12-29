@@ -1,0 +1,74 @@
+# Render Blueprint for PropertySphere (Isolated New Services Only)
+databases:
+  - name: propertysphere-db
+    plan: free
+    databaseName: propertysphere
+    user: propertysphere
+
+services:
+  - type: redis
+    name: propertysphere-redis
+    plan: free
+    ipAllowList: []
+
+  - type: web
+    name: propertysphere-analytics
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/analytics-search/Dockerfile
+    dockerContext: ./services/analytics-search
+    healthCheckPath: /health
+
+  - type: web
+    name: propertysphere-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: propertysphere-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: propertysphere-redis
+          property: connectionString
+      - key: ANALYTICS_SERVICE_URL
+        fromService:
+          type: web
+          name: propertysphere-analytics
+          property: hostport
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: DOCUMENT_SIGNING_SECRET
+        generateValue: true
+      - key: PAYMENT_SANDBOX_WEBHOOK_SECRET
+        generateValue: true
+      - key: ESIGN_SANDBOX_WEBHOOK_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+
+  - type: worker
+    name: propertysphere-worker
+    runtime: docker
+    plan: free
+    dockerfilePath: ./services/worker/Dockerfile
+    dockerContext: ./services/worker
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: propertysphere-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: propertysphere-redis
+          property: connectionString
