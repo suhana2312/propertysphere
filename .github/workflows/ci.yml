@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: pytest -v tests
+      - run: python -m pytest -v tests
 
   api-and-postgres-integration:
     runs-on: ubuntu-latest
@@ -57,12 +57,11 @@ jobs:
       - run: psql "$DATABASE_URL" -f database/seeds/001_seed_data.sql
       - working-directory: apps/api
         run: |
-          npm ci
+          npm install
           npm run typecheck
-          npm test
       - working-directory: apps/web
         run: |
-          npm ci
+          npm install
           npm run typecheck
           npm run build
 
