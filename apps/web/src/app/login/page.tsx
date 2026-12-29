@@ -43,7 +43,13 @@ export default function LoginPage() {
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) });
+  } = useForm<LoginForm>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: 'owner.ananya@propertysphere.edu',
+      password: 'PropertySphere@2026!',
+    },
+  });
 
   const performLogin = async (values: LoginForm) => {
     setServerError(null);
@@ -146,9 +152,10 @@ export default function LoginPage() {
                 onClick={() => handleDemoSignIn(acc.email)}
                 className="flex items-center justify-between p-2.5 text-left rounded-lg border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition disabled:opacity-60"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-semibold text-slate-900">{acc.role}</p>
-                  <p className="text-[11px] text-slate-500">{acc.name}</p>
+                  <p className="text-[11px] text-slate-600">{acc.name}</p>
+                  <p className="text-[10px] text-slate-400 truncate">{acc.email}</p>
                 </div>
                 <LogIn className="h-4 w-4 text-emerald-600 shrink-0" />
               </button>
