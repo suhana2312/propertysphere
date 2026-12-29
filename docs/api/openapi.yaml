@@ -1,0 +1,92 @@
+openapi: 3.1.0
+info:
+  title: PropertySphere REST API
+  version: 1.0.0
+  description: Core Express REST API for PropertySphere (Listings, Rental Lifecycle, Ledger, Maintenance, Documents).
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local Development
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user and issue JWT + refresh token
+      responses:
+        '200': { description: Authenticated }
+        '401': { description: Invalid credentials }
+  /search/listings:
+    get:
+      summary: Geospatial and filtered property listing search (via FastAPI)
+      parameters:
+        - { name: city, in: query, schema: { type: string } }
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+        - { name: radiusKm, in: query, schema: { type: number, default: 25 } }
+      responses:
+        '200': { description: Matching listings and area analytics }
+  /properties:
+    get:
+      summary: List authorized properties for current user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Paginated properties }
+    post:
+      summary: Create property (Owner/Admin only)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Property created }
+  /applications:
+    post:
+      summary: Submit rental application (never auto-creates active lease)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Application submitted }
+  /applications/{id}/decision:
+    patch:
+      summary: Approve or reject application (Owner/Admin only)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Application decision recorded }
+  /leases/{id}/activate:
+    post:
+      summary: Atomically activate lease (enforces approval, signed contract, and non-overlap exclusion constraint)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lease activated, rent schedules & deposit created }
+        '409': { description: Overlapping active lease conflict }
+        '422': { description: Missing approval or incomplete sandbox contract }
+  /payments/sandbox/checkout:
+    post:
+      summary: Create sandbox payment session for a rent schedule
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Sandbox payment session created }
+  /payments/sandbox/webhook:
+    post:
+      summary: HMAC-SHA256 verified idempotent sandbox payment webhook
+      responses:
+        '200': { description: Webhook processed }
+        '401': { description: Invalid HMAC signature }
+  /maintenance:
+    get:
+      summary: List authorized maintenance requests
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Maintenance requests }
+    post:
+      summary: Submit maintenance request
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Maintenance request created }
+  /documents/{id}/download-link:
+    get:
+      summary: Issue short-lived signed download URL after verifying document permissions
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Signed URL issued }
+        '403': { description: Forbidden }

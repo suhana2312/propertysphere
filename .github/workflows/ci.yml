@@ -1,0 +1,74 @@
+name: PropertySphere CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-analytics-search:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/analytics-search
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: pytest -v tests
+
+  api-and-postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: propertysphere
+          POSTGRES_PASSWORD: propertysphere_test
+          POSTGRES_DB: propertysphere_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://propertysphere:propertysphere_test@localhost:5432/propertysphere_test
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci_test_access_secret_32_chars_min
+      JWT_REFRESH_SECRET: ci_test_refresh_secret_32_chars_min
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: psql "$DATABASE_URL" -f database/migrations/001_initial_schema.sql
+      - run: psql "$DATABASE_URL" -f database/seeds/001_seed_data.sql
+      - working-directory: apps/api
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+      - working-directory: apps/web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+  docker-build-verify:
+    runs-on: ubuntu-latest
+    needs: [python-analytics-search, api-and-postgres-integration]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
