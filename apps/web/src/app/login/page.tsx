@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Building2 } from 'lucide-react';
+import { Building2, LogIn, ShieldCheck } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 
 const loginSchema = z.object({
@@ -16,9 +16,28 @@ const loginSchema = z.object({
 
 type LoginForm = z.infer<typeof loginSchema>;
 
+const DEMO_ACCOUNTS = [
+  { role: 'Property Owner', name: 'Ananya Sharma', email: 'owner.ananya@propertysphere.edu' },
+  { role: 'Broker', name: 'Rohan Mehta', email: 'broker.rohan@propertysphere.edu' },
+  { role: 'Prospective Tenant', name: 'Meera Iyer', email: 'prospect.meera@propertysphere.edu' },
+  { role: 'Active Tenant', name: 'Kabir Verma', email: 'tenant.kabir@propertysphere.edu' },
+  { role: 'Facility Manager', name: 'Suresh Rao', email: 'facility.suresh@propertysphere.edu' },
+  { role: 'Administrator', name: 'Priya Menon', email: 'admin.ops@propertysphere.edu' },
+];
+
+const ROUTE_MAP: Record<string, string> = {
+  owner: '/portal/owner',
+  broker: '/portal/broker',
+  prospective_tenant: '/portal/tenant',
+  active_tenant: '/portal/tenant',
+  facility_manager: '/portal/facility',
+  admin: '/portal/admin',
+};
+
 export default function LoginPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [demoLoadingEmail, setDemoLoadingEmail] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -26,47 +45,55 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) });
 
-  const onSubmit = async (values: LoginForm) => {
+  const performLogin = async (values: LoginForm) => {
     setServerError(null);
+    const res = await apiFetch<{
+      accessToken: string;
+      user: { roles: string[] };
+    }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(values),
+    });
+    localStorage.setItem('ps_token', res.accessToken);
+    const role = res.user.roles[0] ?? 'prospective_tenant';
+    router.push(ROUTE_MAP[role] ?? '/portal/tenant');
+  };
+
+  const onSubmit = async (values: LoginForm) => {
     try {
-      const res = await apiFetch<{
-        accessToken: string;
-        user: { roles: string[] };
-      }>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify(values),
-      });
-      localStorage.setItem('ps_token', res.accessToken);
-      const role = res.user.roles[0] ?? 'prospective_tenant';
-      const routeMap: Record<string, string> = {
-        owner: '/portal/owner',
-        broker: '/portal/broker',
-        prospective_tenant: '/portal/tenant',
-        active_tenant: '/portal/tenant',
-        facility_manager: '/portal/facility',
-        admin: '/portal/admin',
-      };
-      router.push(routeMap[role] ?? '/portal/tenant');
+      await performLogin(values);
     } catch (err) {
       setServerError((err as Error).message);
     }
   };
 
-  const demoAccounts = [
-    { label: 'Owner (Ananya)', email: 'owner.ananya@propertysphere.edu' },
-    { label: 'Broker (Rohan)', email: 'broker.rohan@propertysphere.edu' },
-    { label: 'Prospect (Meera)', email: 'prospect.meera@propertysphere.edu' },
-    { label: 'Tenant (Kabir)', email: 'tenant.kabir@propertysphere.edu' },
-    { label: 'Facility (Suresh)', email: 'facility.suresh@propertysphere.edu' },
-    { label: 'Admin (Priya)', email: 'admin.ops@propertysphere.edu' },
-  ];
+  const handleDemoSignIn = async (email: string) => {
+    const demoPass = 'PropertySphere@2026!';
+    setValue('email', email);
+    setValue('password', demoPass);
+    setDemoLoadingEmail(email);
+    try {
+      await performLogin({ email, password: demoPass });
+    } catch (err) {
+      setServerError(
+        `${(err as Error).message} — Verify the Express API is running and NEXT_PUBLIC_API_URL is configured.`
+      );
+    } finally {
+      setDemoLoadingEmail(null);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full p-8 space-y-6 shadow-xl">
-        <div className="flex items-center gap-2 text-slate-900 font-bold text-xl">
-          <Building2 className="h-6 w-6 text-emerald-600" />
-          <span>Sign in to PropertySphere</span>
+      <div className="bg-white rounded-2xl max-w-xl w-full p-8 space-y-6 shadow-xl">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-slate-900 font-bold text-xl">
+            <Building2 className="h-6 w-6 text-emerald-600" />
+            <span>Sign in to PropertySphere</span>
+          </div>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+            <ShieldCheck className="h-3.5 w-3.5" /> Demo Ready
+          </span>
         </div>
 
         {serverError && (
@@ -103,27 +130,35 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-200 space-y-2">
-          <p className="text-xs font-medium text-slate-500">Demo Accounts (Synthetic Seed Data):</p>
-          <div className="flex flex-wrap gap-1.5">
-            {demoAccounts.map((acc) => (
+        <div className="pt-4 border-t border-slate-200 space-y-3">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+              One-Click Demo Sign In (All 6 Roles)
+            </p>
+            <span className="text-xs text-slate-500">Password: <code>PropertySphere@2026!</code></span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {DEMO_ACCOUNTS.map((acc) => (
               <button
                 key={acc.email}
                 type="button"
-                onClick={() => {
-                  setValue('email', acc.email);
-                  setValue('password', 'PropertySphere@2026!');
-                }}
-                className="px-2 py-1 text-xs rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
+                disabled={demoLoadingEmail !== null}
+                onClick={() => handleDemoSignIn(acc.email)}
+                className="flex items-center justify-between p-2.5 text-left rounded-lg border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition disabled:opacity-60"
               >
-                {acc.label}
+                <div>
+                  <p className="text-xs font-semibold text-slate-900">{acc.role}</p>
+                  <p className="text-[11px] text-slate-500">{acc.name}</p>
+                </div>
+                <LogIn className="h-4 w-4 text-emerald-600 shrink-0" />
               </button>
             ))}
           </div>
         </div>
 
         <p className="text-xs text-center text-slate-500">
-          Back to <Link href="/" className="text-emerald-600 hover:underline">Home</Link>
+          Back to <Link href="/" className="text-emerald-600 hover:underline">Home</Link> •{' '}
+          <Link href="/register" className="text-emerald-600 hover:underline">Create Account</Link>
         </p>
       </div>
     </div>
