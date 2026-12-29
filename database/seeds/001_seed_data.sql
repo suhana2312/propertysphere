@@ -10,16 +10,16 @@ INSERT INTO roles (name, description) VALUES
   ('admin', 'Platform administrator monitoring operations, audits, and moderation')
 ON CONFLICT (name) DO NOTHING;
 
--- Seed 7 synthetic users across all 6 roles
+-- Seed 7 synthetic users across all 6 roles with real pgcrypto bcrypt hashes for 'PropertySphere@2026!'
 INSERT INTO users (id, email, password_hash, full_name, phone) VALUES
-  ('11111111-1111-1111-1111-111111111101', 'owner.ananya@propertysphere.edu', '$2b$10$DemoHashPlaceholderOwnerAnanya000000000000000000000', 'Ananya Sharma', '+91-90000-00001'),
-  ('11111111-1111-1111-1111-111111111102', 'owner.vikram@propertysphere.edu', '$2b$10$DemoHashPlaceholderOwnerVikram000000000000000000000', 'Vikram Nair', '+91-90000-00002'),
-  ('11111111-1111-1111-1111-111111111103', 'broker.rohan@propertysphere.edu', '$2b$10$DemoHashPlaceholderBrokerRohan000000000000000000000', 'Rohan Mehta', '+91-90000-00003'),
-  ('11111111-1111-1111-1111-111111111104', 'prospect.meera@propertysphere.edu', '$2b$10$DemoHashPlaceholderProspectMeera0000000000000000000', 'Meera Iyer', '+91-90000-00004'),
-  ('11111111-1111-1111-1111-111111111105', 'tenant.kabir@propertysphere.edu', '$2b$10$DemoHashPlaceholderTenantKabir000000000000000000000', 'Kabir Verma', '+91-90000-00005'),
-  ('11111111-1111-1111-1111-111111111106', 'facility.suresh@propertysphere.edu', '$2b$10$DemoHashPlaceholderFacilitySuresh00000000000000000', 'Suresh Rao', '+91-90000-00006'),
-  ('11111111-1111-1111-1111-111111111107', 'admin.ops@propertysphere.edu', '$2b$10$DemoHashPlaceholderAdminOps000000000000000000000000', 'Priya Menon', '+91-90000-00007')
-ON CONFLICT (email) DO NOTHING;
+  ('11111111-1111-1111-1111-111111111101', 'owner.ananya@propertysphere.edu', crypt('PropertySphere@2026!', gen_salt('bf', 10)), 'Ananya Sharma', '+91-90000-00001'),
+  ('11111111-1111-1111-1111-111111111102', 'owner.vikram@propertysphere.edu', crypt('PropertySphere@2026!', gen_salt('bf', 10)), 'Vikram Nair', '+91-90000-00002'),
+  ('11111111-1111-1111-1111-111111111103', 'broker.rohan@propertysphere.edu', crypt('PropertySphere@2026!', gen_salt('bf', 10)), 'Rohan Mehta', '+91-90000-00003'),
+  ('11111111-1111-1111-1111-111111111104', 'prospect.meera@propertysphere.edu', crypt('PropertySphere@2026!', gen_salt('bf', 10)), 'Meera Iyer', '+91-90000-00004'),
+  ('11111111-1111-1111-1111-111111111105', 'tenant.kabir@propertysphere.edu', crypt('PropertySphere@2026!', gen_salt('bf', 10)), 'Kabir Verma', '+91-90000-00005'),
+  ('11111111-1111-1111-1111-111111111106', 'facility.suresh@propertysphere.edu', crypt('PropertySphere@2026!', gen_salt('bf', 10)), 'Suresh Rao', '+91-90000-00006'),
+  ('11111111-1111-1111-1111-111111111107', 'admin.ops@propertysphere.edu', crypt('PropertySphere@2026!', gen_salt('bf', 10)), 'Priya Menon', '+91-90000-00007')
+ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash;
 
 INSERT INTO user_roles (user_id, role_id)
 SELECT u.id, r.id FROM users u JOIN roles r ON

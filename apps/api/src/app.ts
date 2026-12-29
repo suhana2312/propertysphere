@@ -17,6 +17,7 @@ import { analyticsRouter } from './routes/v1/analytics.js';
 import { unitsRouter } from './routes/v1/units.js';
 import { listingsRouter } from './routes/v1/listings.js';
 import { ledgerExtrasRouter } from './routes/v1/ledgerExtras.js';
+import { portalReadRouter } from './routes/v1/portalRead.js';
 
 export function createApp() {
   const app = express();
@@ -51,6 +52,7 @@ export function createApp() {
   app.use('/api/v1/units', unitsRouter);
   app.use('/api/v1/listings', listingsRouter);
   app.use('/api/v1', ledgerExtrasRouter);
+  app.use('/api/v1', portalReadRouter);
 
   app.use(errorHandler);
   return app;
