@@ -8,6 +8,9 @@
 - **One-Click Demo Login (All 6 Roles):** https://propertysphere-web-ruby.vercel.app/login
 - **Express REST API:** https://propertysphere-api-coral.vercel.app (`/health`, `/ready`)
 - **FastAPI Analytics & Geospatial Service:** https://propertysphere-analytics.vercel.app (`/health`, `/docs`)
+- **Project Showcase (PDF Content):** [docs/evidence/PROJECT_SHOWCASE_2026-12-28.md](https://github.com/suhana2312/propertysphere/blob/main/docs/evidence/PROJECT_SHOWCASE_2026-12-28.md)
+- **Project Report (PDF Content):** [docs/evidence/PROJECT_REPORT_2026-12-28.md](https://github.com/suhana2312/propertysphere/blob/main/docs/evidence/PROJECT_REPORT_2026-12-28.md)
+- **OpenAPI Spec:** [docs/api/openapi.yaml](https://github.com/suhana2312/propertysphere/blob/main/docs/api/openapi.yaml) | **Postman Collection:** [docs/api/postman_collection.json](https://github.com/suhana2312/propertysphere/blob/main/docs/api/postman_collection.json)
 
 ## Architecture Overview
 - **Frontend (`apps/web`)**: Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, React Hook Form + Zod, Lucide Icons.
